@@ -616,7 +616,8 @@ class Qwen3MoeModel(nn.Module, EagleModelMixin):
                         and name_mapped not in params_dict
                     ):
                         continue
-
+                    if name_mapped not in params_dict:
+                        continue
                     param = params_dict[name_mapped]
                     # We should ask the weight loader to return success or not
                     # here since otherwise we may skip experts with other
