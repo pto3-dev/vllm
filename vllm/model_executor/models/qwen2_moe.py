@@ -113,13 +113,19 @@ class Qwen2MoeMLP(nn.Module):
 
     def forward(self, x):
         gate_up, _ = self.gate_up_proj(x)
-        out = self.act_fn(gate_up)
+        out = self._apply_gate_activation(gate_up)
         out, _ = self.down_proj(out)
 
         if self.expert_gate is not None:
-            out = F.sigmoid(self.expert_gate(x)[0]) * out
+            out = self._apply_expert_gate(out, self.expert_gate(x)[0])
 
         return out
+
+    def _apply_gate_activation(self, gate_up: torch.Tensor) -> torch.Tensor:
+        return self.act_fn(gate_up)
+
+    def _apply_expert_gate(self, output: torch.Tensor, gate: torch.Tensor) -> torch.Tensor:
+        return F.sigmoid(gate) * output
 
 
 class Qwen2MoeSparseMoeBlock(nn.Module):

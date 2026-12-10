@@ -374,8 +374,11 @@ class Qwen3NextAttention(nn.Module):
         q, k, v, gate = self._project_qkv_gate(qkv, positions)
         attn_output = self.attn(q, k, v)
         if gate is not None:
-            attn_output = attn_output * torch.sigmoid(gate)
+            attn_output = self._apply_output_gate(attn_output, gate)
         output[:], _ = self.o_proj(attn_output)
+
+    def _apply_output_gate(self, output: torch.Tensor, gate: torch.Tensor) -> torch.Tensor:
+        return output * torch.sigmoid(gate)
 
 
 class Qwen3NextDecoderLayer(nn.Module):
